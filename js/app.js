@@ -261,7 +261,12 @@
     if (rateEl) rateEl.textContent = `1 USDT ≈ ${rupiah(Math.round(rate))}`;
   }
 
+  let rateAsked = false;
   async function loadRate() {
+    // asked for the first time when a guest reaches the payment step: a visitor reading the page
+    // makes no request to CoinGecko (the USDT line shows the fallback rate until then)
+    if (rateAsked) return;
+    rateAsked = true;
     try {
       const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=idr", {
         headers: { accept: "application/json" },
@@ -355,10 +360,13 @@
     const addr = $("#usdt-addr");
     if (addr) addr.textContent = CONFIG.USDT_ADDRESS;
 
-    // table number from the QR link: ?meja=7 or ?table=7
+    // table number from the QR link: ?meja=7 or ?table=7. Only a table the bar has (1 to TABLES) is taken,
+    // so a hand-typed or mangled link leaves the field empty rather than ordering to "abc" or table 11.
     const params = new URLSearchParams(location.search);
-    const table = params.get("meja") || params.get("table");
-    if (table && $("#co-table")) $("#co-table").value = table;
+    const table = (params.get("meja") || params.get("table") || "").trim();
+    if (/^\d+$/.test(table) && +table >= 1 && +table <= CONFIG.TABLES && $("#co-table")) {
+      $("#co-table").value = String(+table);
+    }
 
     // language
     const sw = $("#lang-switch");
@@ -432,6 +440,7 @@
         $$(".pay-body").forEach((p) => {
           p.hidden = p.dataset.panel !== payMethod;
         });
+        if (payMethod === "usdt") loadRate();
       });
     });
 
@@ -488,7 +497,7 @@
 
     markCurrentSection();
     applyLanguage();
-    loadRate();
+    updateUsdt();   // the fallback rate until a guest opens the payment step
   }
 
   if (document.readyState === "loading") {
