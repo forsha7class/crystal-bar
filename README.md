@@ -29,6 +29,8 @@ tools/make-qr.py      membuat ulang 10 QR meja
 - **Kurs cadangan** — `js/config.js`, `FALLBACK_RATE`. Halaman memakai kurs CoinGecko
   (tether/IDR) saat online, dan kurs ini saat offline.
 - **Menu dan harga** — `js/menu-data.js`. Harga dalam rupiah, sudah termasuk pajak dan service.
+- **Jumlah meja** — `js/config.js`, `TABLES` (10). Ubah juga `TABLES` di `tools/make-qr.py`
+  lalu buat ulang QR-nya.
 
 ## QR per meja
 
@@ -56,4 +58,7 @@ tapi modul JavaScript lebih aman lewat server.)
 
 - Tanpa backend. Pesanan diteruskan ke bar lewat tautan WhatsApp yang sudah terisi rincian.
 - Bahasa Indonesia default; tombol ID/EN di kanan atas, pilihan disimpan di browser.
-- Foto adalah pengganti berlisensi dari Wikimedia Commons sampai foto asli bar tersedia.
+- Foto adalah pengganti berlisensi dari Wikimedia Commons sampai foto asli bar tersedia;
+  kredit fotografer ada di baris kaki halaman (buka "Foto: Wikimedia Commons").
+- Tiga hal wajib diganti sebelum QR dicetak: `WA_NUMBER`, `USDT_ADDRESS`, dan `assets/img/qris.png`.
+  Selama masih contoh, pesanan akan terkirim ke nomor contoh dan QRIS-nya bukan milik bar.
