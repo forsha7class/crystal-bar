@@ -74,6 +74,7 @@ const I18N = {
     "foot.lead": "Buka menu, pesan dari ponsel, dan kami antar ke tempat duduk kamu.",
     "foot.bcc": "Bar resmi Bali Crystal College.",
     "foot.credits": "Foto: Wikimedia Commons",
+    "foot.creditList": "Ruang bar: Roland Barrera / RollBarr (CC BY-SA 4.0) · rak botol: 4028mdk09 (CC BY-SA 3.0) · menuang: Shixart1985 (CC BY 2.0) · negroni: Will Shenton (CC BY-SA 3.0) dan Geoff Peters (CC BY 2.0) · stroberi: Jens Theeß (CC0) · espresso martini: AlphaLemur (CC BY-SA 4.0) · champagne: Myriam Zilles (CC0) · kopi: Abdulrohmatt (CC BY-SA 4.0) · mojito: Sunny windy soundy (CC BY-SA 4.0) · bir: JIP (CC BY-SA 4.0) · tiramisu: Navneet Sharma (CC BY-SA 4.0). Semua lewat Wikimedia Commons.",
 
     "all.h": "Seluruh menu",
 
@@ -186,6 +187,7 @@ const I18N = {
     "foot.lead": "Open the menu, order from your phone, and we bring it to your seat.",
     "foot.bcc": "The official bar of Bali Crystal College.",
     "foot.credits": "Photos: Wikimedia Commons",
+    "foot.creditList": "Bar room: Roland Barrera / RollBarr (CC BY-SA 4.0) · bottle shelves: 4028mdk09 (CC BY-SA 3.0) · pouring: Shixart1985 (CC BY 2.0) · negroni: Will Shenton (CC BY-SA 3.0) and Geoff Peters (CC BY 2.0) · strawberry: Jens Theeß (CC0) · espresso martini: AlphaLemur (CC BY-SA 4.0) · champagne: Myriam Zilles (CC0) · coffee: Abdulrohmatt (CC BY-SA 4.0) · mojito: Sunny windy soundy (CC BY-SA 4.0) · beer: JIP (CC BY-SA 4.0) · tiramisu: Navneet Sharma (CC BY-SA 4.0). All via Wikimedia Commons.",
 
     "all.h": "The whole menu",
 
