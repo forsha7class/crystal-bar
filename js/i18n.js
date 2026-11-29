@@ -10,6 +10,7 @@ const I18N = {
     "nav.skip": "Lewati ke konten (skip to content)",
     "nav.skipText": "Lewati ke konten",
 
+    "hero.h1": "Bar koktail kampus di Tampaksiring",
     "hero.lead": "Bar resmi Bali Crystal College. Tujuh koktail, tiga mocktail tanpa alkohol, wine dan kopi dari Rp45.000, dipesan dari meja lewat ponsel.",
 
     "val.badge": "Edisi Valentine",
@@ -121,6 +122,7 @@ const I18N = {
     "nav.skip": "Skip to content",
     "nav.skipText": "Skip to content",
 
+    "hero.h1": "A campus cocktail bar in Tampaksiring",
     "hero.lead": "The official bar of Bali Crystal College. Seven cocktails, three alcohol-free mocktails, wine and coffee from Rp45.000, ordered from your table on a phone.",
 
     "val.badge": "Valentine edition",
