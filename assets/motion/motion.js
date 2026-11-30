@@ -51,6 +51,26 @@ function nav() {
     });
   });
   bar.addEventListener('pointerleave', () => { clearTimeout(t); bar.classList.remove('m-menu-open'); });
+
+  // the header answers the scroll: a hairline once the page has moved, and a line that tracks how far it is read
+  const prog = document.createElement('span');
+  prog.className = 'm-progress';
+  prog.setAttribute('aria-hidden', 'true');
+  document.body.append(prog);
+  let raf = 0;
+  const onScroll = () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const y = scrollY;
+      bar.classList.toggle('is-scrolled', y > 8);
+      const max = document.documentElement.scrollHeight - innerHeight;
+      prog.style.transform = `scaleX(${max > 8 ? Math.min(1, Math.max(0, y / max)) : 0})`;
+    });
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll, { passive: true });
+  onScroll();
 }
 
 /* ---------------------------------------------------------------- tabs */
@@ -388,11 +408,60 @@ function enter() {
   setTimeout(finish, 2400);   // whatever stalls (a hidden tab), the hero stands after 2.4 s
 }
 
+/* ---------------------------------------------------------------- section reveals */
+// Every section's parts rise in once as they come on screen (transform and opacity only, once, never
+// re-hidden on the way up). Auto-collected from the page, so no markup is needed; the hero keeps its
+// own entrance. Under reduced motion and in a headless shot nothing is hidden.
+function revealTargets() {
+  const out = [];
+  document.querySelectorAll('main > section:not(.hero), footer.closing').forEach(sec => {
+    const wrap = sec.querySelector(':scope > .wrap') || sec;
+    const seen = new Set();
+    const list = [];
+    const keep = el => {
+      if (!el || seen.has(el)) return;
+      if (el.closest('[data-moment]')) return;
+      if (el.matches('img, picture, source, script, style, .skip-link')) return;
+      if (!el.textContent.trim() && !el.querySelector('img')) return;
+      seen.add(el); list.push(el);
+    };
+    keep(wrap.querySelector(':scope > .section-head'));
+    wrap.querySelectorAll(':scope > .grid, :scope > .trio').forEach(g => [...g.children].forEach(keep));
+    [...wrap.children].forEach(el => { if (el.matches('h2, h3, .closing__cta, .closing__links, .type-moment')) keep(el); });
+    // 70ms apart within a section, at most five steps: the head leads, its blocks follow
+    list.forEach((el, k) => { el.dataset.revDelay = String(Math.min(k, 5) * 70); out.push(el); });
+  });
+  return out;
+}
+function reveals() {
+  if (reduced() || shot()) return;
+  const els = revealTargets();
+  if (!els.length) return;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    io.unobserve(el);
+    const d = +(el.dataset.revDelay || 0);
+    el.style.transition = 'opacity .65s var(--ease), transform .65s var(--ease)';
+    el.style.transitionDelay = `${d}ms`;
+    requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = 'none'; });
+    setTimeout(() => { el.style.transition = ''; el.style.transitionDelay = ''; el.style.willChange = ''; }, 1300 + d);
+  }), { threshold: 0.16, rootMargin: '0px 0px -8% 0px' });
+  els.forEach(el => { el.style.opacity = '0'; el.style.transform = 'translateY(18px)'; el.style.willChange = 'opacity, transform'; io.observe(el); });
+  // a part the observer never reports (a hidden tab, a stalled frame) shows within 4 s
+  setTimeout(() => els.forEach(el => {
+    if (el.style.opacity !== '0') return;
+    el.style.transition = 'opacity .4s var(--ease), transform .4s var(--ease)';
+    el.style.opacity = '1'; el.style.transform = 'none';
+  }), 4000);
+}
+
 /* ---------------------------------------------------------------- start */
 export function init() {
   if (html.dataset.motion === 'off') { html.classList.add('m-enter-done'); return; }
   if (!html.hasAttribute('data-motion')) html.setAttribute('data-motion', '');
   try { enter(); } catch (e) { console.warn('motion.js: enter', e); document.querySelector('.hero[data-enter]')?.classList.add('is-entered'); }
+  try { reveals(); } catch (e) { console.warn('motion.js: reveals', e); }
   try { nav(); } catch (e) { console.warn('motion.js: nav', e); }
   try { tabs(); } catch (e) { console.warn('motion.js: tabs', e); }
   try { counts(); } catch (e) { console.warn('motion.js: counts', e); }

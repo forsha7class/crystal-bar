@@ -87,6 +87,8 @@ const I18N = {
     "cart.continue": "Lihat keranjang",
     "cart.empty": "Keranjang masih kosong.",
     "cart.remove": "Hapus",
+    "cart.last": "Pesanan terakhir",
+    "cart.reorder": "Pesan lagi",
 
     "co.h": "Pembayaran",
     "co.name": "Nama",
@@ -104,10 +106,13 @@ const I18N = {
     "co.reply": "Pesanan diteruskan ke bar lewat WhatsApp, lalu diantar ke meja.",
     "co.needTable": "Isi nomor meja dulu.",
     "co.needItems": "Keranjang masih kosong.",
+    "co.offline": "Kamu sedang offline. Sambungkan internet lalu kirim lagi.",
 
     "done.h": "Pesanan siap dikirim",
     "done.lead": "Tekan tombol di bawah untuk mengirim rincian ke bar. Simpan kode pesanan ini.",
     "done.wa": "Kirim ke WhatsApp bar",
+    "done.copy": "Salin rincian",
+    "done.copied": "Rincian pesanan disalin",
     "done.close": "Tutup",
 
     "toast.added": "Ditambahkan ke keranjang",
@@ -200,6 +205,8 @@ const I18N = {
     "cart.continue": "See the cart",
     "cart.empty": "Your cart is empty.",
     "cart.remove": "Remove",
+    "cart.last": "Your last order",
+    "cart.reorder": "Order it again",
 
     "co.h": "Payment",
     "co.name": "Name",
@@ -217,10 +224,13 @@ const I18N = {
     "co.reply": "The order goes to the bar over WhatsApp, then a waiter brings it over.",
     "co.needTable": "Add a table number first.",
     "co.needItems": "Your cart is empty.",
+    "co.offline": "You are offline. Reconnect, then send again.",
 
     "done.h": "Your order is ready to send",
     "done.lead": "Press the button below to send the details to the bar. Keep this order code.",
     "done.wa": "Send to the bar on WhatsApp",
+    "done.copy": "Copy the details",
+    "done.copied": "Order details copied",
     "done.close": "Close",
 
     "toast.added": "Added to your cart",

@@ -132,6 +132,14 @@ html:not([data-motion="off"]) .footer ul a:hover { color: var(--ink); }
   @starting-style { html:not([data-motion="off"]) .nav.is-open .nav__links { opacity: 0; transform: translateY(-8px); } }
 }
 
+/* ---------------------------------------------------------------- the read line */
+/* a hairline over the header that tracks how far the page is read (motion.js nav()) */
+.m-progress {
+  position: fixed; inset: 0 0 auto; height: 2px; z-index: 55;
+  background: var(--action); transform: scaleX(0); transform-origin: 0 50%;
+  pointer-events: none;
+}
+
 /* ---------------------------------------------------------------- tabs: the indicator slides */
 html:not([data-motion="off"]) .tabs.m-has-ind { position: relative; isolation: isolate; }
 html:not([data-motion="off"]) .tabs.m-has-ind .tab { position: relative; z-index: 1; }

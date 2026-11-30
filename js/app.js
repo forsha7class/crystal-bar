@@ -14,8 +14,18 @@
   let query = "";
   let payMethod = "qris";
   let rate = CONFIG.FALLBACK_RATE;
+  let lastMessage = "";
 
   const rupiah = (n) => "Rp" + n.toLocaleString("id-ID");
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // the search's matched run, marked in the words on screen; everything is escaped as it goes
+  const hl = (text) => {
+    const s = String(text);
+    if (!query) return esc(s);
+    const i = s.toLowerCase().indexOf(query);
+    if (i < 0) return esc(s);
+    return esc(s.slice(0, i)) + '<mark class="hl">' + esc(s.slice(i, i + query.length)) + "</mark>" + esc(s.slice(i + query.length));
+  };
 
   /* ------------------------------------------------------------------ language */
   function t(key) {
@@ -41,6 +51,11 @@
       sw.setAttribute("aria-pressed", String(lang === "en"));
       sw.setAttribute("aria-label", lang === "id" ? "Switch to English" : "Ganti ke bahasa Indonesia");
     }
+    // the landing menu's rows add their drink; a screen reader reads the row by name
+    $$(".menu__body .rows > li[data-add]").forEach((li) => {
+      const name = li.querySelector(".rows__name");
+      li.setAttribute("aria-label", (lang === "id" ? "Tambah " : "Add ") + (name ? name.textContent.trim() : ""));
+    });
     renderChips();
     renderMenu();
     renderCart();
@@ -93,11 +108,11 @@
         <img src="assets/img/${item.img}-500.jpg" srcset="assets/img/${item.img}-500.jpg 500w, assets/img/${item.img}-960.jpg 960w" sizes="72px" width="500" height="625" alt="" loading="lazy" decoding="async">
       </figure>
       <div class="shop-card__body">
-        <h3 class="shop-card__name">${item.name[lang]}</h3>
-        <p class="shop-card__desc">${item.desc[lang]}</p>
+        <h3 class="shop-card__name">${hl(item.name[lang])}</h3>
+        <p class="shop-card__desc">${hl(item.desc[lang])}</p>
         <span class="shop-card__price">${rupiah(item.price)}${tagText ? ` · ${tagText}` : ""}</span>
       </div>
-      <button class="add-btn" type="button" aria-label="${lang === "id" ? "Tambah" : "Add"} ${item.name[lang]}">
+      <button class="add-btn" type="button" aria-label="${esc((lang === "id" ? "Tambah" : "Add") + " " + item.name[lang])}">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       </button>`;
 
@@ -106,6 +121,15 @@
       renderCart();
       toast(t("toast.added"));
     });
+
+    // the thumbnail comes up when it is decoded, not as an empty hole
+    const thumb = el.querySelector(".shop-card__media img");
+    if (thumb && !thumb.complete) {
+      thumb.classList.add("is-loading");
+      const shown = () => thumb.classList.remove("is-loading");
+      thumb.addEventListener("load", shown, { once: true });
+      thumb.addEventListener("error", shown, { once: true });
+    }
 
     return el;
   }
@@ -128,12 +152,25 @@
   }
 
   /* ------------------------------------------------------------------ cart */
+  let lastCount = Cart.count();   // an add later pops the count; the cart already on the page does not
+
+  function popCart() {
+    ["#cart-count", "#cart-open", "#cart-open-2"].map((s) => $(s)).filter(Boolean).forEach((el) => {
+      el.classList.remove("is-pop");
+      void el.offsetWidth;
+      el.classList.add("is-pop");
+    });
+  }
+
   function renderCart() {
     const count = Cart.count();
     const total = Cart.subtotal();
+    const grew = count > lastCount;
+    lastCount = count;
 
     const countEl = $("#cart-count");
     if (countEl) countEl.textContent = String(count);
+    if (grew) popCart();
     const barTotal = $("#bar-total");
     if (barTotal) barTotal.textContent = rupiah(total);
 
@@ -157,6 +194,29 @@
       p.className = "cart-empty";
       p.textContent = t("cart.empty");
       box.appendChild(p);
+      // the empty cart is the one moment a guest wants the last order back
+      const last = lastOrder();
+      if (last) {
+        const wrap = document.createElement("div");
+        wrap.className = "last-order";
+        const label = document.createElement("p");
+        label.className = "last-order__label";
+        label.textContent = t("cart.last");
+        const code = document.createElement("p");
+        code.className = "last-order__code";
+        code.textContent = last.code || "";
+        const again = document.createElement("button");
+        again.type = "button";
+        again.className = "btn btn--secondary";
+        again.textContent = t("cart.reorder");
+        again.addEventListener("click", () => {
+          last.lines.forEach((l) => { Cart.add(l.id, l.qty); if (l.note) Cart.setNote(l.id, l.note); });
+          renderCart();
+          toast(t("toast.added"));
+        });
+        wrap.append(label, code, again);
+        box.appendChild(wrap);
+      }
       if (toCheckout) {
         toCheckout.disabled = true;
         toCheckout.style.opacity = ".55";
@@ -208,6 +268,15 @@
 
   /* ------------------------------------------------------------------ sheets */
   let lastFocus = null;
+  const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // everything outside the open sheet is taken out of the tab order and the accessibility tree
+  function setBackdropInert(on) {
+    ["header.nav", "#top", "footer.footer", ".actionbar"].map((s) => $(s)).filter(Boolean).forEach((el) => {
+      if (on) el.setAttribute("inert", "");
+      else el.removeAttribute("inert");
+    });
+  }
 
   function openSheet(id) {
     const sheet = $(id);
@@ -215,17 +284,46 @@
     if (id === "#all-sheet" && !menuBuilt) { menuBuilt = true; renderMenu(); }
     if (id === "#cart-sheet" && !cartBuilt) { cartBuilt = true; renderCart(); }
     lastFocus = document.activeElement;
+    // a sheet still closing is taken back at once, so the screen never holds two panels
+    $$(".sheet.is-closing").forEach((s) => { s.classList.remove("is-closing"); s.hidden = true; });
     sheet.hidden = false;
     document.body.style.overflow = "hidden";
+    setBackdropInert(true);
     const focusable = sheet.querySelector("button, input, a");
     if (focusable) setTimeout(() => focusable.focus(), 40);
   }
 
   function closeSheets() {
-    $$(".sheet").forEach((s) => (s.hidden = true));
+    const open = $$(".sheet:not([hidden]):not(.is-closing)");
+    if (!open.length) return;
     document.body.style.overflow = "";
+    setBackdropInert(false);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
+    const instant = reduceMotion();
+    open.forEach((s) => {
+      const panel = s.querySelector(".sheet__panel");
+      const done = () => { s.classList.remove("is-closing"); s.hidden = true; };
+      if (instant) { done(); return; }
+      s.classList.add("is-closing");
+      let t = 0;
+      if (panel) panel.addEventListener("animationend", () => { clearTimeout(t); done(); }, { once: true });
+      t = setTimeout(done, 320);   // a panel whose animation never ends still closes
+    });
   }
+
+  // Tab stays inside the open sheet: focus never leaves the dialog for the page behind it
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    const sheet = $$(".sheet:not([hidden]):not(.is-closing)").pop();
+    if (!sheet) return;
+    const focusable = $$("a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex='-1'])", sheet)
+      .filter((el) => el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 
   /* ------------------------------------------------------------------ toast */
   let toastTimer = null;
@@ -235,14 +333,15 @@
     const open = document.querySelector(".sheet:not([hidden])");
     if (open) {
       const row = open.querySelector(".sheet__foot .sheet__row") || open.querySelector(".sheet__foot");
+      // a sheet with a total row answers by flashing it; a sheet with none (the done screen) falls through to the pill
       if (row) {
         row.classList.remove("is-flash");
         void row.offsetWidth;
         row.classList.add("is-flash");
+        const status = $("#toast");
+        if (status) status.textContent = message;   // still read out by a screen reader (aria-live)
+        return;
       }
-      const status = $("#toast");
-      if (status) status.textContent = message;   // still read out by a screen reader (aria-live)
-      return;
     }
     const el = $("#toast");
     if (!el) return;
@@ -250,6 +349,13 @@
     el.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => (el.hidden = true), 1900);
+  }
+
+  /* ------------------------------------------------------------------ connectivity */
+  // the done screen says so when the phone is offline: the WhatsApp link needs the network
+  function showOffline() {
+    const note = $("#done-offline");
+    if (note) note.hidden = navigator.onLine !== false;
   }
 
   /* ------------------------------------------------------------------ USDT */
@@ -285,6 +391,14 @@
   }
 
   /* ------------------------------------------------------------------ order */
+  // the last order sent to the bar: its code and its lines, so a guest can send the same round again
+  function lastOrder() {
+    try {
+      const o = JSON.parse(localStorage.getItem(ORDER_KEY) || "null");
+      return o && o.code && Array.isArray(o.lines) && o.lines.length ? o : null;
+    } catch { return null; }
+  }
+
   function orderCode() {
     const now = new Date();
     const stamp = String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0");
@@ -385,11 +499,23 @@
 
     // the Valentine bundle
     $$("[data-add]").forEach((btn) => {
+      if (btn.matches("li")) return;   // the landing menu's rows wire themselves below
       btn.addEventListener("click", () => {
         Cart.add(btn.dataset.add, 1);
         renderCart();
         openSheet("#cart-sheet");
         toast(t("toast.added"));   // the cart is open now, so the total flashes (a pill would cover the sheet)
+      });
+    });
+
+    // the landing menu's rows: the drink goes straight to the cart, so a guest never opens the sheet to add one
+    $$(".menu__body .rows > li[data-add]").forEach((li) => {
+      li.tabIndex = 0;
+      li.setAttribute("role", "button");
+      const add = () => { Cart.add(li.dataset.add, 1); renderCart(); toast(t("toast.added")); };
+      li.addEventListener("click", add);
+      li.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); add(); }
       });
     });
 
@@ -462,6 +588,21 @@
       });
     }
 
+    // the done screen: copy the details, and the offline note follows the connection
+    const copyOrder = $("#copy-order");
+    if (copyOrder) {
+      copyOrder.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(lastMessage);
+          toast(t("done.copied"));
+        } catch {
+          /* clipboard blocked: the WhatsApp button still carries the order */
+        }
+      });
+    }
+    addEventListener("offline", showOffline);
+    addEventListener("online", showOffline);
+
     // place the order
     const place = $("#place-order");
     if (place) {
@@ -478,16 +619,21 @@
         }
 
         const code = orderCode();
-        const url = `https://wa.me/${CONFIG.WA_NUMBER}?text=${encodeURIComponent(buildMessage(code))}`;
+        lastMessage = buildMessage(code);
+        const url = `https://wa.me/${CONFIG.WA_NUMBER}?text=${encodeURIComponent(lastMessage)}`;
 
         $("#done-code").textContent = code;
         $("#wa-link").href = url;
         try {
-          localStorage.setItem(ORDER_KEY, JSON.stringify({ code, at: Date.now() }));
+          localStorage.setItem(ORDER_KEY, JSON.stringify({
+            code,
+            at: Date.now(),
+            lines: Cart.detailed().map(({ id, qty, note }) => ({ id, qty, note })),
+          }));
         } catch {
-          /* ignore */
+          /* private mode: the last order simply does not survive a reload */
         }
-
+        showOffline();
         Cart.clear();
         renderCart();
         closeSheets();

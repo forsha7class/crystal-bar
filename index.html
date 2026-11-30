@@ -12,6 +12,10 @@
 <link rel="stylesheet" href="assets/motion/motion.css">
 <link rel="stylesheet" href="assets/layout/layout.css">
 <link rel="stylesheet" href="css/site.css">
+<link rel="modulepreload" href="assets/motion/motion.js">
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/picture-develops/moment.js">
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <meta name="theme-color" content="#fff7f5">
@@ -25,7 +29,7 @@
 <meta name="twitter:image" content="https://forsha7class.github.io/crystal-bar/assets/img/share.jpg">
 <meta property="og:locale" content="id_ID">
 <meta name="twitter:card" content="summary_large_image">
-<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script>document.documentElement.classList.add('m-enter','mo-js');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700);setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 <style>
 :root {
   --p-bg: #fff7f5; --p-surface: #fbeaec; --p-ink: #2a1018; --p-muted: #6b4a54;
@@ -112,23 +116,23 @@
         <div class="span-3 menu__group">
           <p class="t-label" data-i18n="menu.g1">Koktail</p>
           <ul class="rows">
-            <li><span class="rows__name" data-i18n="item.negroni">Crystal Negroni</span><span class="rows__value">Rp145.000</span><p data-i18n="item.negroni.d">Gin, campari, vermouth</p></li>
-            <li><span class="rows__name" data-i18n="item.strawberry">Strawberry Martini</span><span class="rows__value">Rp155.000</span><p data-i18n="item.strawberry.d">Vodka, stroberi, lime</p></li>
-            <li><span class="rows__name" data-i18n="item.espresso">Espresso Martini</span><span class="rows__value">Rp150.000</span><p data-i18n="item.espresso.d">Vodka, espresso, kopi</p></li>
-            <li><span class="rows__name" data-i18n="item.mojito">Mojito</span><span class="rows__value">Rp135.000</span><p data-i18n="item.mojito.d">Rum, mint, lime, soda</p></li>
-            <li class="menu__row--more"><span class="rows__name" data-i18n="item.old">Old Fashioned</span><span class="rows__value">Rp165.000</span><p data-i18n="item.old.d">Bourbon, gula, bitter</p></li>
-            <li class="menu__row--more"><span class="rows__name" data-i18n="item.sour">Whiskey Sour</span><span class="rows__value">Rp160.000</span><p data-i18n="item.sour.d">Whiskey, lemon, telur</p></li>
+            <li data-add="crystal-negroni"><span class="rows__name" data-i18n="item.negroni">Crystal Negroni</span><span class="rows__value">Rp145.000</span><p data-i18n="item.negroni.d">Gin, campari, vermouth</p></li>
+            <li data-add="strawberry-martini"><span class="rows__name" data-i18n="item.strawberry">Strawberry Martini</span><span class="rows__value">Rp155.000</span><p data-i18n="item.strawberry.d">Vodka, stroberi, lime</p></li>
+            <li data-add="espresso-martini"><span class="rows__name" data-i18n="item.espresso">Espresso Martini</span><span class="rows__value">Rp150.000</span><p data-i18n="item.espresso.d">Vodka, espresso, kopi</p></li>
+            <li data-add="mojito"><span class="rows__name" data-i18n="item.mojito">Mojito</span><span class="rows__value">Rp135.000</span><p data-i18n="item.mojito.d">Rum, mint, lime, soda</p></li>
+            <li class="menu__row--more" data-add="old-fashioned"><span class="rows__name" data-i18n="item.old">Old Fashioned</span><span class="rows__value">Rp165.000</span><p data-i18n="item.old.d">Bourbon, gula, bitter</p></li>
+            <li class="menu__row--more" data-add="whiskey-sour"><span class="rows__name" data-i18n="item.sour">Whiskey Sour</span><span class="rows__value">Rp160.000</span><p data-i18n="item.sour.d">Whiskey, lemon, telur</p></li>
           </ul>
         </div>
         <div class="span-3 menu__group menu__group--more">
           <p class="t-label" data-i18n="menu.g2">Wine, bir dan kopi</p>
           <ul class="rows">
-            <li><span class="rows__name" data-i18n="item.champagne">Champagne, per gelas</span><span class="rows__value">Rp285.000</span><p data-i18n="item.champagne.d">Brut, disajikan dingin</p></li>
-            <li><span class="rows__name" data-i18n="item.redwine">Red wine, per gelas</span><span class="rows__value">Rp175.000</span><p data-i18n="item.redwine.d">Cabernet, 150 ml</p></li>
-            <li><span class="rows__name" data-i18n="item.lager">Lager lokal</span><span class="rows__value">Rp75.000</span><p data-i18n="item.lager.d">Botol 330 ml, dingin</p></li>
-            <li><span class="rows__name" data-i18n="item.ipa">Craft IPA</span><span class="rows__value">Rp110.000</span><p data-i18n="item.ipa.d">Pahit, aroma hop</p></li>
-            <li><span class="rows__name" data-i18n="item.espresso-c">Espresso</span><span class="rows__value">Rp45.000</span><p data-i18n="item.espresso-c.d">Single origin Bali</p></li>
-            <li><span class="rows__name" data-i18n="item.cappuccino">Cappuccino</span><span class="rows__value">Rp55.000</span><p data-i18n="item.cappuccino.d">Espresso, susu, busa</p></li>
+            <li data-add="champagne-glass"><span class="rows__name" data-i18n="item.champagne">Champagne, per gelas</span><span class="rows__value">Rp285.000</span><p data-i18n="item.champagne.d">Brut, disajikan dingin</p></li>
+            <li data-add="red-wine"><span class="rows__name" data-i18n="item.redwine">Red wine, per gelas</span><span class="rows__value">Rp175.000</span><p data-i18n="item.redwine.d">Cabernet, 150 ml</p></li>
+            <li data-add="local-lager"><span class="rows__name" data-i18n="item.lager">Lager lokal</span><span class="rows__value">Rp75.000</span><p data-i18n="item.lager.d">Botol 330 ml, dingin</p></li>
+            <li data-add="craft-ipa"><span class="rows__name" data-i18n="item.ipa">Craft IPA</span><span class="rows__value">Rp110.000</span><p data-i18n="item.ipa.d">Pahit, aroma hop</p></li>
+            <li data-add="espresso"><span class="rows__name" data-i18n="item.espresso-c">Espresso</span><span class="rows__value">Rp45.000</span><p data-i18n="item.espresso-c.d">Single origin Bali</p></li>
+            <li data-add="cappuccino"><span class="rows__name" data-i18n="item.cappuccino">Cappuccino</span><span class="rows__value">Rp55.000</span><p data-i18n="item.cappuccino.d">Espresso, susu, busa</p></li>
           </ul>
         </div>
         <figure class="span-5 start-8 pl-photo menu__photo" style="--pl-r:1">
@@ -332,7 +336,8 @@
       <h2 id="done-h" data-i18n="done.h">Pesanan siap dikirim</h2>
       <p data-i18n="done.lead">Tekan tombol di bawah untuk mengirim rincian ke bar. Simpan kode pesanan ini.</p>
       <p class="done-code" id="done-code">CB-0000</p>
-      <div class="btn-row"><a class="btn btn--primary" id="wa-link" href="https://wa.me/6281234567890" target="_blank" rel="noopener" data-i18n="done.wa">Kirim ke WhatsApp bar</a><button class="btn btn--secondary" type="button" data-close-sheet data-i18n="done.close">Tutup</button></div>
+      <p class="t-small done-offline" id="done-offline" hidden data-i18n="co.offline">Kamu sedang offline. Sambungkan internet lalu kirim lagi.</p>
+      <div class="btn-row"><a class="btn btn--primary" id="wa-link" href="https://wa.me/6281234567890" target="_blank" rel="noopener" data-i18n="done.wa">Kirim ke WhatsApp bar</a><button class="btn btn--secondary" type="button" id="copy-order" data-i18n="done.copy">Salin rincian</button><button class="btn btn--secondary" type="button" data-close-sheet data-i18n="done.close">Tutup</button></div>
     </div>
   </div>
 </div>

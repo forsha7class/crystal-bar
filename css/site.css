@@ -13,6 +13,9 @@ body { background: var(--bg); }
 .nav__logo { display: inline-flex; align-items: center; gap: var(--s-3); }
 .logo-mark { width: 30px; height: 30px; flex: none; display: block; }
 
+/* the header answers the scroll: a hairline under it once the page has moved */
+.nav.is-scrolled { box-shadow: 0 1px 0 var(--line); }
+
 /* the language switch sits beside the main button, as a small outlined control */
 .lang-switch {
   height: var(--btn-h-sm); padding: 0 var(--s-3);
@@ -171,6 +174,19 @@ html:not([data-motion="off"]) p.type-moment .place-link { background-image: none
 .add-btn svg { width: 16px; height: 16px; }
 .menu-empty { padding: var(--s-6) 0; color: var(--muted); text-align: center; }
 
+/* what the search matched, marked in the found words */
+.hl { background: color-mix(in oklab, var(--action) 18%, transparent); color: inherit; border-radius: 2px; }
+
+/* the landing menu's rows add their drink: the whole row is the target, the name carries a small + */
+.menu__body .rows > li[data-add] { cursor: pointer; }
+.menu__body .rows > li[data-add] .rows__name::after {
+  content: "+"; display: inline-block; margin-left: var(--s-2);
+  color: var(--muted); transition: color var(--m-out) var(--ease);
+}
+.menu__body .rows > li[data-add]:hover { background: color-mix(in oklab, var(--bg) 93%, var(--ink)); }
+.menu__body .rows > li[data-add]:hover .rows__name::after { color: var(--action); }
+.menu__body .rows > li[data-add]:focus-visible { outline: 2px solid var(--action); outline-offset: -2px; }
+
 /* ---------------------------------------------------------------- footer */
 .footer__visit { align-items: start; }
 .footer__address { font-style: normal; font-size: var(--t-body); line-height: 1.5; }
@@ -218,6 +234,19 @@ html:not([data-motion="off"]) p.type-moment .place-link { background-image: none
 .line__del:hover { color: var(--action); }
 .cart-empty { padding: var(--s-7) 0; text-align: center; color: var(--muted); }
 
+/* the cart's empty state offers the last order back */
+.last-order { display: grid; gap: var(--s-2); justify-items: center; padding: var(--s-5) 0 0; border-top: 1px solid var(--line); }
+.last-order__label { margin: 0; font: 500 var(--t-label)/1 var(--font-text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.last-order__code { margin: 0; font: 500 var(--t-body)/1 var(--font-display); letter-spacing: 0.06em; }
+.last-order .btn { margin-top: var(--s-2); }
+
+/* a thumbnail waits for its pixels instead of showing an empty hole */
+.shop-card__media img { transition: opacity var(--m-out) var(--ease); }
+.shop-card__media img.is-loading { opacity: 0; }
+
+/* the done screen's offline note */
+.done-offline { margin: 0; color: var(--action); }
+
 /* checkout fields */
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
 .field { display: grid; gap: var(--s-2); }
@@ -258,6 +287,17 @@ html:not([data-motion="off"]) p.type-moment .place-link { background-image: none
 /* a sheet's total row answers an add or a remove: a short tint, no pill over the words */
 .sheet__foot .sheet__row.is-flash { animation: row-flash 900ms var(--ease); }
 @keyframes row-flash { 0%, 100% { background: none; } 25% { background: color-mix(in oklab, var(--action) 12%, transparent); } }
+
+/* the count answers an add with a short pop */
+.nav__cart.is-pop, .actionbar .btn.is-pop, #cart-count.is-pop { animation: cart-pop 360ms var(--ease); }
+@keyframes cart-pop { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.16); } }
+
+/* a sheet on its way out: the scrim fades, the panel steps off the way it came */
+.sheet.is-closing { pointer-events: none; }
+.sheet.is-closing .sheet__scrim { animation: scrim-out 180ms var(--ease) both; }
+.sheet.is-closing .sheet__panel { animation: sheet-out 220ms cubic-bezier(.4, 0, 1, 1) both; }
+@keyframes scrim-out { to { opacity: 0; } }
+@keyframes sheet-out { to { transform: translateY(24px); opacity: 0; } }
 
 @keyframes scrim-in { from { opacity: 0 } to { opacity: 1 } }
 @keyframes sheet-in { from { transform: translateY(24px); opacity: .6 } to { transform: none; opacity: 1 } }
@@ -348,6 +388,9 @@ html:not([data-motion="off"]) p.type-moment .place-link { background-image: none
 
 @media (prefers-reduced-motion: reduce) {
   .sheet__scrim, .sheet__panel, .toast { animation: none; }
+  .sheet.is-closing .sheet__scrim, .sheet.is-closing .sheet__panel { animation: none; }
+  .nav__cart.is-pop, .actionbar .btn.is-pop, #cart-count.is-pop { animation: none; }
+  .shop-card__media img { transition: none; }
   .done-mark svg path { stroke-dashoffset: 0; animation: none; }
   .add-btn, .lang-switch, .chip { transition: none; }
 }
