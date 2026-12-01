@@ -51,10 +51,11 @@
       sw.setAttribute("aria-pressed", String(lang === "en"));
       sw.setAttribute("aria-label", lang === "id" ? "Switch to English" : "Ganti ke bahasa Indonesia");
     }
-    // the landing menu's rows add their drink; a screen reader reads the row by name
-    $$(".menu__body .rows > li[data-add]").forEach((li) => {
-      const name = li.querySelector(".rows__name");
-      li.setAttribute("aria-label", (lang === "id" ? "Tambah " : "Add ") + (name ? name.textContent.trim() : ""));
+    // each menu card's add button reads its own drink's name
+    $$(".dish").forEach((card) => {
+      const name = card.querySelector(".dish__name");
+      const btn = card.querySelector(".dish__add");
+      if (name && btn) btn.setAttribute("aria-label", (lang === "id" ? "Tambah " : "Add ") + name.textContent.trim());
     });
     renderChips();
     renderMenu();
@@ -497,25 +498,12 @@
       btn.addEventListener("click", () => openSheet("#" + btn.dataset.open));
     });
 
-    // the Valentine bundle
+    // every button that adds a line (the menu cards, the Valentine set)
     $$("[data-add]").forEach((btn) => {
-      if (btn.matches("li")) return;   // the landing menu's rows wire themselves below
       btn.addEventListener("click", () => {
         Cart.add(btn.dataset.add, 1);
         renderCart();
-        openSheet("#cart-sheet");
-        toast(t("toast.added"));   // the cart is open now, so the total flashes (a pill would cover the sheet)
-      });
-    });
-
-    // the landing menu's rows: the drink goes straight to the cart, so a guest never opens the sheet to add one
-    $$(".menu__body .rows > li[data-add]").forEach((li) => {
-      li.tabIndex = 0;
-      li.setAttribute("role", "button");
-      const add = () => { Cart.add(li.dataset.add, 1); renderCart(); toast(t("toast.added")); };
-      li.addEventListener("click", add);
-      li.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); add(); }
+        toast(t("toast.added"));
       });
     });
 

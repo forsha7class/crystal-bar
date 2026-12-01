@@ -15,10 +15,10 @@ const fail = (msg) => { console.error('FAIL:', msg); process.exit(1); };
 // --- data-add names a real item
 const ids = new Set([...menu.matchAll(/\bid:\s*"([^"]+)"/g)].map((m) => m[1]));
 const adds = [...html.matchAll(/data-add="([^"]+)"/g)].map((m) => m[1]);
-const rows = (html.match(/<li[^>]*data-add="/g) || []).length;
+const rows = (html.match(/class="dish__add"/g) || []).length;
 const badAdds = adds.filter((v) => !ids.has(v));
 if (badAdds.length) fail(`data-add not in MENU/BUNDLES: ${badAdds.join(', ')}`);
-if (rows !== 12) fail(`expected 12 landing rows with data-add, found ${rows}`);
+if (rows !== 8) fail(`expected 8 menu cards with an add button, found ${rows}`);
 
 // --- the two languages hold the same keys
 const keys = (block) => new Set([...block.matchAll(/"([^"]+)":\s*"/g)].map((m) => m[1]));
@@ -35,4 +35,4 @@ const used = new Set([...html.matchAll(/data-i18n(?:-ph|-aria)?="([^"]+)"/g)].ma
 const missing = [...used].filter((k) => !idKeys.has(k));
 if (missing.length) fail(`data-i18n keys with no dictionary entry: ${missing.join(', ')}`);
 
-console.log(`ok: ${rows} rows, ${adds.length} data-add, ${ids.size} item ids; ${idKeys.size} keys × 2 languages, ${used.size} used and all present`);
+console.log(`ok: ${rows} menu cards, ${adds.length} data-add, ${ids.size} item ids; ${idKeys.size} keys × 2 languages, ${used.size} used and all present`);

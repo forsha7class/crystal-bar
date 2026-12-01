@@ -12,6 +12,15 @@ const I18N = {
 
     "hero.h1": "Bar koktail kampus di Tampaksiring",
     "hero.lead": "Bar resmi Bali Crystal College. Tujuh koktail, tiga mocktail tanpa alkohol, wine dan kopi dari Rp45.000, dipesan dari meja lewat ponsel.",
+    "hero.kicker": "Bali Crystal College · Tampaksiring",
+    "hero.cta2": "Menu Valentine",
+    "hero.factOpenK": "Buka",
+    "hero.fact1": "Setiap hari, 16.00–01.00",
+    "hero.factPayK": "Bayar",
+    "hero.fact2": "QRIS atau USDT, diantar ke meja",
+    "menu.eyebrow": "Menu",
+    "place.eyebrow": "Ruangan",
+    "visit.eyebrow": "Kunjungi",
 
     "val.badge": "Edisi Valentine",
     "val.h": "Menu Valentine untuk berdua",
@@ -130,6 +139,15 @@ const I18N = {
 
     "hero.h1": "A campus cocktail bar in Tampaksiring",
     "hero.lead": "The official bar of Bali Crystal College. Seven cocktails, three alcohol-free mocktails, wine and coffee from Rp45.000, ordered from your table on a phone.",
+    "hero.kicker": "Bali Crystal College · Tampaksiring",
+    "hero.cta2": "Valentine menu",
+    "hero.factOpenK": "Open",
+    "hero.fact1": "Every day, 16.00–01.00",
+    "hero.factPayK": "Pay",
+    "hero.fact2": "QRIS or USDT, brought to your table",
+    "menu.eyebrow": "Menu",
+    "place.eyebrow": "The room",
+    "visit.eyebrow": "Visit",
 
     "val.badge": "Valentine edition",
     "val.h": "The Valentine menu for two",

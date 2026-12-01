@@ -426,7 +426,7 @@ function revealTargets() {
       seen.add(el); list.push(el);
     };
     keep(wrap.querySelector(':scope > .section-head'));
-    wrap.querySelectorAll(':scope > .grid, :scope > .trio').forEach(g => [...g.children].forEach(keep));
+    wrap.querySelectorAll(':scope > .grid, :scope > .trio, :scope > .dishes, :scope > .gallery, :scope > .visit').forEach(g => [...g.children].forEach(keep));
     [...wrap.children].forEach(el => { if (el.matches('h2, h3, .closing__cta, .closing__links, .type-moment')) keep(el); });
     // 70ms apart within a section, at most five steps: the head leads, its blocks follow
     list.forEach((el, k) => { el.dataset.revDelay = String(Math.min(k, 5) * 70); out.push(el); });
